@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Money Mission</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #fef3c7, #dbeafe);
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+    .game-shell {
+      width: 100%;
+      max-width: 860px;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.12);
+      overflow: hidden;
+      border: 6px solid #fde68a;
+    }
+    .header {
+      background: linear-gradient(90deg, #22c55e, #3b82f6);
+      color: white;
+      padding: 22px 28px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+    .header p {
+      margin: 8px 0 0;
+      font-size: 1rem;
+    }
+    .content {
+      padding: 28px;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .card {
+      background: #f8fafc;
+      border: 2px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-box h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #1d4ed8;
+    }
+    .stat-box p {
+      margin: 6px 0 0;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 8px 14px rgba(0,0,0,0.08); }
+    .primary { background: #2563eb; color: white; }
+    .secondary { background: #fbbf24; color: #1f2937; }
+    .choice { background: #f3f4f6; color: #111827; border: 2px solid transparent; }
+    .choice:hover { border-color: #60a5fa; }
+    .feedback {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 14px;
+      font-weight: bold;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.correct {
+      background: #dcfce7;
+      color: #166534;
+      border: 2px solid #86efac;
+    }
+    .feedback.incorrect {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 2px solid #fca5a5;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 0;
+    }
+    .tag {
+      background: #ede9fe;
+      color: #6d28d9;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+    ul {
+      line-height: 1.65;
+      padding-left: 20px;
+    }
+    .result-score {
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #16a34a;
+      margin: 8px 0;
+    }
+    .small {
+      font-size: 0.95rem;
+      color: #4b5563;
+    }
+    @media (max-width: 600px) {
+      .header h1 { font-size: 1.65rem; }
+      .content { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <div class="header">
+      <h1>💰 Money Mission</h1>
+      <p>Learn about earning, spending, saving, and donating money.</p>
+    </div>
+
+    <div class="content">
+      <section id="start-screen" class="screen active">
+        <div class="card">
+          <h2>Welcome, Money Explorer!</h2>
+          <p>
+            In this game, you will read real-life money situations and decide the best answer.
+            You will practice the four important money ideas in 3rd grade economics:
+          </p>
+          <div class="tag-row">
+            <span class="tag">Earn</span>
+            <span class="tag">Spend</span>
+            <span class="tag">Save</span>
+            <span class="tag">Donate</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>How to Play</h3>
+          <ul>
+            <li>Read each money situation carefully.</li>
+            <li>Pick the best answer.</li>
+            <li>Earn points for correct choices.</li>
+            <li>See your score and badges at the end.</li>
+          </ul>
+          <p class="small"><strong>Guiding Question:</strong> How do our money choices affect ourselves and others?</p>
+        </div>
+
+        <button class="primary" onclick="startGame()">Start Game</button>
+      </section>
+
+      <section id="game-screen" class="screen">
+        <div class="stats">
+          <div class="stat-box">
+            <h3>Question</h3>
+            <p id="question-number">1/8</p>
+          </div>
+          <div class="stat-box">
+            <h3>Score</h3>
+            <p id="score">0</p>
+          </div>
+          <div class="stat-box">
+            <h3>Stars</h3>
+            <p id="stars">⭐ 0</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 id="scenario-title">Scenario</h2>
+          <p id="scenario-text"></p>
+        </div>
+
+        <div class="btn-grid" id="choices"></div>
+
+        <div id="feedback" class="feedback"></div>
+
+        <button id="next-btn" class="secondary" style="display:none; margin-top:16px;" onclick="nextQuestion()">Next Question</button>
+      </section>
+
+      <section id="end-screen" class="screen">
+        <div class="card">
+          <h2>🎉 Mission Complete!</h2>
+          <p>Your final score is:</p>
+          <div class="result-score" id="final-score">0 / 8</div>
+          <p id="final-message"></p>
+        </div>
+
+        <div class="card">
+          <h3>What You Practiced</h3>
+          <ul>
+            <li><strong>Earning:</strong> getting money by working or helping.</li>
+            <li><strong>Spending:</strong> using money to buy things.</li>
+            <li><strong>Saving:</strong> keeping money for later.</li>
+            <li><strong>Donating:</strong> giving money to help others.</li>
+          </ul>
+        </div>
+
+        <button class="primary" onclick="restartGame()">Play Again</button>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        title: "Birthday Money",
+        text: "Mia gets $10 for her birthday. She puts it in her piggy bank so she can buy a larger toy later. What is Mia doing?",
+        choices: ["Earning", "Spending", "Saving", "Donating"],
+        answer: "Saving",
+        explanation: "Correct! Saving means keeping money to use later."
+      },
+      {
+        title: "Helping the Neighbor",
+        text: "Jay helped his neighbor rake leaves and earned $5. Which word best describes how Jay got the money?",
+        choices: ["Earning", "Saving", "Spending", "Donating"],
+        answer: "Earning",
+        explanation: "Correct! Earning means getting money for work or services."
+      },
+      {
+        title: "Buying School Supplies",
+        text: "Sofia uses her money to buy pencils for school. What is she doing with her money?",
+        choices: ["Saving", "Donating", "Spending", "Earning"],
+        answer: "Spending",
+        explanation: "Correct! Spending means using money to buy something."
+      },
+      {
+        title: "Helping Others",
+        text: "Noah gives some of his allowance to an animal shelter to help care for pets. What is Noah doing?",
+        choices: ["Donating", "Spending", "Saving", "Earning"],
+        answer: "Donating",
+        explanation: "Correct! Donating means giving money to help others."
+      },
+      {
+        title: "Best Choice",
+        text: "Ava wants a bike that costs much more than the money she has today. What would be the smartest choice?",
+        choices: ["Save her money over time", "Spend all her money on candy", "Donate all her money right now", "Lose her money"],
+        answer: "Save her money over time",
+        explanation: "Correct! Saving helps people reach bigger goals in the future."
+      },
+      {
+        title: "Community Care",
+        text: "Which choice is the best example of donating money?",
+        choices: ["Putting money in a bank", "Buying a game", "Giving money to a food drive", "Getting paid for chores"],
+        answer: "Giving money to a food drive",
+        explanation: "Correct! Donating helps people and organizations in need."
+      },
+      {
+        title: "Money Match",
+        text: "Which example shows earning money?",
+        choices: ["Keeping birthday money in a jar", "Paying for lunch", "Walking dogs for $4", "Giving money to charity"],
+        answer: "Walking dogs for $4",
+        explanation: "Correct! Earning happens when money is received for work."
+      },
+      {
+        title: "Think About Choices",
+        text: "Why is saving money important?",
+        choices: ["It helps you plan for future needs or wants", "It means you never use money", "It is the same thing as spending", "It only matters for adults"],
+        answer: "It helps you plan for future needs or wants",
+        explanation: "Correct! Saving helps people prepare for future choices and needs."
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let stars = 0;
+    let answered = false;
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function startGame() {
+      currentQuestion = 0;
+      score = 0;
+      stars = 0;
+      answered = false;
+      updateStats();
+      loadQuestion();
+      showScreen('game-screen');
+    }
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      answered = false;
+      document.getElementById('question-number').textContent = `${currentQuestion + 1}/${questions.length}`;
+      document.getElementById('scenario-title').textContent = q.title;
+      document.getElementById('scenario-text').textContent = q.text;
+      document.getElementById('next-btn').style.display = 'none';
+
+      const feedback = document.getElementById('feedback');
+      feedback.className = 'feedback';
+      feedback.textContent = '';
+
+      const choicesDiv = document.getElementById('choices');
+      choicesDiv.innerHTML = '';
+
+      q.choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        btn.textContent = choice;
+        btn.onclick = () => checkAnswer(choice);
+        choicesDiv.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(choice) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[currentQuestion];
+      const feedback = document.getElementById('feedback');
+
+      if (choice === q.answer) {
+        score++;
+        stars++;
+        feedback.textContent = q.explanation;
+        feedback.className = 'feedback correct show';
+      } else {
+        feedback.textContent = `Not quite. The correct answer is "${q.answer}." ${q.explanation}`;
+        feedback.className = 'feedback incorrect show';
+      }
+
+      updateStats();
+      document.getElementById('next-btn').style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        loadQuestion();
+      } else {
+        endGame();
+      }
+    }
+
+    function updateStats() {
+      document.getElementById('score').textContent = score;
+      document.getElementById('stars').textContent = `⭐ ${stars}`;
+    }
+
+    function endGame() {
+      document.getElementById('final-score').textContent = `${score} / ${questions.length}`;
+
+      let message = '';
+      if (score === questions.length) {
+        message = 'Amazing job! You are a Money Mission master!';
+      } else if (score >= 6) {
+        message = 'Great work! You understand money choices really well.';
+      } else if (score >= 4) {
+        message = 'Nice job! You are learning how money choices work.';
+      } else {
+        message = 'Good try! Play again to practice earning, spending, saving, and donating.';
+      }
+
+      document.getElementById('final-message').textContent = message;
+      showScreen('end-screen');
+    }
+
+    function restartGame() {
+      startGame();
+    }
+  </script>
+</body>
+</html>
